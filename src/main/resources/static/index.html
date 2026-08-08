@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Platform - 線上教育平台控制中心</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <aside class="sidebar">
+    <div>
+        <div class="brand">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <h1>DC Inc.</h1>
+        </div>
+
+        <div class="nav-user-panel" id="navUserPanel">
+            <div class="nav-avatar">
+                <i class="fa-solid fa-user-shield" id="navAvatarIcon"></i>
+            </div>
+            <div class="nav-user-info">
+                <div class="nav-greeting" id="navGreeting">Hi, 訪客</div>
+                <div class="nav-status-badge is-offline" id="navStatusBadge">未登入</div>
+            </div>
+        </div>
+
+        <ul class="nav-menu">
+            <li><a class="nav-item active" data-target="user-view"><i class="fa-solid fa-user-gear"></i>用戶管理</a></li>
+            <li><a class="nav-item" data-target="profile-view"><i class="fa-solid fa-id-card"></i>個人檔案</a></li>
+            <li><a class="nav-item" data-target="teacher-view"><i class="fa-solid fa-chalkboard-user"></i>師資維護</a></li>
+            <li><a class="nav-item" data-target="course-view"><i class="fa-solid fa-book-open"></i>課程發布</a></li>
+            <li><a class="nav-item" data-target="enroll-view"><i class="fa-solid fa-clipboard-list"></i>學生選課</a></li>
+        </ul>
+    </div>
+    
+    <div class="sidebar-footer">
+        <button id="navLogoutBtn" class="btn btn-danger btn-block disabled-btn" onclick="handleLogout()" disabled>
+            <i class="fa-solid fa-right-from-bracket"></i> 安全登出
+        </button>
+    </div>
+</aside>
+
+        <main class="main-content">
+            
+            <section id="user-view" class="view-section active">
+                <header>
+                    <h2>帳號中心</h2>
+                    <p>註冊基礎系統用戶，註冊時後端將運用 JPA 級聯同步於底層建立「學生」資料。</p>
+                </header>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><i class="fa-solid fa-user-plus" style="color:#6366f1;"></i>註冊全新用戶</h3>
+<form id="userForm" class="form-container">
+    <div class="form-group">
+        <label><i class="fa-solid fa-user"></i> 使用者帳號</label>
+        <input type="text" id="username" class="form-control" placeholder="請輸入登入帳號" required>
+    </div>
+    <div class="form-group">
+        <label><i class="fa-solid fa-lock"></i> 密碼設定</label>
+        <input type="password" id="userPassword" class="form-control" placeholder="請設定登入密碼 (例: 123456)" required>
+    </div>
+    <div class="form-group">
+        <label><i class="fa-solid fa-envelope"></i> 電子信箱</label>
+        <input type="email" id="userEmail" class="form-control" placeholder="example@email.com" required>
+    </div>
+    <div class="form-group">
+        <label><i class="fa-solid fa-user-shield"></i> 指派權限角色</label>
+        <select id="userRole" class="form-control">
+            <option value="ROLE_STUDENT">學生身份 (ROLE_STUDENT)</option>
+            <option value="ROLE_TEACHER">講師身份 (ROLE_TEACHER)</option>
+            <option value="ROLE_ADMIN">超級管理員 (ROLE_ADMIN)</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> 執行帳戶創建</button>
+</form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3><i class="fa-solid fa-bolt" style="color:#f59e0b;"></i>模擬身份切換登入</h3>
+                        <div class="form-group">
+                            <label>切換當前環境操作者</label>
+                            <select id="loginSelect" class="input-control" onchange="handleLoginChange()"></select>
+                        </div>
+                        <p class="guide-text">
+                            ⚠️ <strong>操作指引</strong>：為模擬實際企業環境，必須在此選擇一個操作用戶。選定後方可解鎖「個人檔案更新」與「學生線上選課」功能。
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 2rem;">
+                    <h3><i class="fa-solid fa-users"></i> 現有系統用戶清單</h3>
+                    <div class="table-container">
+                        <table id="userTable">
+                            <thead>
+                                <tr>
+                                    <th>UID</th>
+                                    <th>帳號名稱</th>
+                                    <th>電子郵件</th>
+                                    <th>真實姓名</th>
+                                    <th>維護操作</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="profile-view" class="view-section">
+                <header>
+                    <h2>個人檔案拓展中心 (OneToOne)</h2>
+                    <p>管理該用戶的詳細隱私檔案。更新「真實姓名」將透過 Service 業務層同步變更對應「學生」實體的顯示名稱。</p>
+                </header>
+                
+                <div class="card" style="max-width: 700px;">
+                    <h3><i class="fa-solid fa-address-card" style="color:#9333ea;"></i> 拓展檔案詳情</h3>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label>聯絡信箱 (不可變更)</label>
+                            <input type="text" id="profileEmail" class="input-control" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>真實姓名 (Full Name)</label>
+                            <input type="text" id="profileFullName" class="input-control" placeholder="請輸入您的真實姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label>行動電話</label>
+                            <input type="text" id="profilePhone" class="input-control" placeholder="0912-345678">
+                        </div>
+                        <div class="form-group">
+                            <label>個人簡介 (Bio)</label>
+                            <textarea id="profileBio" class="input-control" rows="4" placeholder="介紹一下你自己吧..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">儲存更新 Profile</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="teacher-view" class="view-section">
+                <header>
+                    <h2>教育學院師資庫</h2>
+                    <p>增刪平台授課講師，講師與開課實體具備 OneToMany 雙向映射關係。</p>
+                </header>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><i class="fa-solid fa-user-tie" style="color:#10b981;"></i>聘任全新講師</h3>
+                        <form id="teacherForm">
+                            <div class="form-group">
+                                <label>講師姓名</label>
+                                <input type="text" id="teacherName" class="input-control" placeholder="例如: 艾斯教授" required>
+                            </div>
+                            <div class="form-group">
+                                <label>專業領域 (Expertise)</label>
+                                <input type="text" id="teacherExpertise" class="input-control" placeholder="例如: 雲端架構 / 量子計算" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">確認聘任</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3><i class="fa-solid fa-id-badge"></i> 目前在職講師陣容</h3>
+                        <div class="table-container">
+                            <table id="teacherTable">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>姓名</th>
+                                        <th>核心領域</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="course-view" class="view-section">
+                <header>
+                    <h2>課務發布控制台 (ManyToOne)</h2>
+                    <p>在此建立線上課程。每門課程必須精準指派歸屬於一位在職導師。</p>
+                </header>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><i class="fa-solid fa-circle-plus" style="color:#4f46e5;"></i> 開設全新線上課程</h3>
+                        <form id="courseForm">
+                            <div class="form-group">
+                                <label>指派擔當講師</label>
+                                <select id="courseTeacherSelect" class="input-control" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>課程名稱名稱 (Course Title)</label>
+                                <input type="text" id="courseTitle" class="input-control" placeholder="例如: Spring Boot 雲端微服務實戰" required>
+                            </div>
+                            <div class="form-group">
+                                <label>課程定價 (TWD)</label>
+                                <input type="number" id="coursePrice" class="input-control" placeholder="3200" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">發布新課程</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3><i class="fa-solid fa-list-check"></i> 平台已上架課堂清單</h3>
+                        <div class="table-container">
+                            <table id="courseTable">
+                                <thead>
+                                    <tr>
+                                        <th>編號</th>
+                                        <th>課程名稱</th>
+                                        <th>售價</th>
+                                        <th>擔當講師</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="enroll-view" class="view-section">
+                <header>
+                    <h2>智能選課中心 (ManyToMany)</h2>
+                    <p>輸入「課程名稱」或「講師姓名」，系統將即時為您篩選匹配的課程項目。</p>
+                </header>
+                
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3><i class="fa-solid fa-magnifying-glass" style="color:#6366f1;"></i> 智能課堂搜尋引擎</h3>
+                    <div class="grid-2" style="grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>當前選課學生</label>
+                            <input type="text" id="currentStudentNameDisplay" class="input-control current-student-display" value="請先登入用戶" disabled>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>輸入關鍵字（搜尋課程名稱 或 講師名字）</label>
+                            <div style="position: relative;">
+                                <input type="text" id="courseSearchInput" class="input-control input-search-padding" placeholder="🔍 試試輸入：Spring、艾斯、或是留白顯示全量課程...">
+                                <i class="fa-solid fa-search search-icon-inside"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h4 class="section-subtitle">
+                        <i class="fa-solid fa-cubes" style="color:#a855f7;"></i> 搜尋結果 / 可選課堂卡片
+                    </h4>
+                    <div id="searchResultGrid" class="course-search-grid"></div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fa-solid fa-network-wired"></i> 全體學生已選修項目清單</h3>
+                    <div class="table-container">
+                        <table id="studentCourseTable">
+                            <thead>
+                                <tr>
+                                    <th>學生ID</th>
+                                    <th>學生姓名</th>
+                                    <th>已選修修讀課堂項目</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+<div id="editUserModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center;">
+    <div class="modal-content" style="background: #1e1e2e; color: #fff; padding: 2rem; border-radius: 16px; width: 400px; border: 1px solid #313244; box-shadow: 0 8px 32px rgba(0,0,0,0.5);">
+        <h3 style="margin-top: 0; margin-bottom: 1.5rem; color: #cba6f7;"><i class="fa-solid fa-user-gear"></i> 管理員編輯帳戶</h3>
+        
+        <form id="editUserForm">
+            <input type="hidden" id="editUserId">
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem;">使用者帳號 (不可修改)</label>
+                <input type="text" id="editUsername" class="form-control" style="width: 100%; background: #313244; color: #a6adc8;" readonly>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem;">電子信箱</label>
+                <input type="email" id="editUserEmail" class="form-control" style="width: 100%; background: #11111b; color: #fff; border: 1px solid #45475a; padding: 0.5rem; border-radius: 8px;" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem;">重設密碼</label>
+                <input type="password" id="editUserPassword" class="form-control" style="width: 100%; background: #11111b; color: #fff; border: 1px solid #45475a; padding: 0.5rem; border-radius: 8px;" placeholder="不修改請留空">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem;">變更權限角色</label>
+                <select id="editUserRole" class="form-control" style="width: 100%; background: #11111b; color: #fff; border: 1px solid #45475a; padding: 0.5rem; border-radius: 8px;">
+                    <option value="ROLE_STUDENT">學生身份 (ROLE_STUDENT)</option>
+                    <option value="ROLE_TEACHER">講師身份 (ROLE_TEACHER)</option>
+                    <option value="ROLE_ADMIN">超級管理員 (ROLE_ADMIN)</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem; display: flex; gap: 15px;">
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="checkbox" id="editUserIsPaid"> 已繳費 (學生適用)
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="checkbox" id="editUserEnabled"> 帳戶啟用
+                </label>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()" style="background: #45475a; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">取消</button>
+                <button type="submit" class="btn btn-primary" style="background: #a6e3a1; color: #11111b; font-weight: bold; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">儲存變更</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="editCourseModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center;">
+    <div class="modal-content" style="background: #1e1e2e; color: #fff; padding: 2rem; border-radius: 16px; width: 420px; border: 1px solid #313244; box-shadow: 0 8px 32px rgba(0,0,0,0.5);">
+        <h3 style="margin-top: 0; margin-bottom: 1.5rem; color: #f9e2af;"><i class="fa-solid fa-pen-to-square"></i> 編輯線上課程清單</h3>
+        
+        <form id="editCourseForm">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem;"><i class="fa-solid fa-book-open"></i> 課程名稱 (Course Title)</label>
+                <input type="text" id="courseEditTitle" class="form-control" style="width: 100%; background: #11111b; color: #fff; border: 1px solid #45475a; padding: 0.5rem; border-radius: 8px;" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem;"><i class="fa-solid fa-dollar-sign"></i> 課程售價 (TWD)</label>
+                <input type="number" id="courseEditPrice" class="form-control" style="width: 100%; background: #11111b; color: #fff; border: 1px solid #45475a; padding: 0.5rem; border-radius: 8px;" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="display:block; margin-bottom: 0.5rem;"><i class="fa-solid fa-user-tie"></i> 變更擔當講師</label>
+                <select id="courseEditTeacherSelect" class="form-control" style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid #45475a; color: #fff;">
+                    </select>
+                <small id="teacherLockHint" style="color: #a6adc8; display: block; margin-top: 5px; font-size: 12px;">
+                    💡 提示：講師僅能修改內容，無權將課程指派給其他老師。
+                </small>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-secondary" onclick="closeCourseEditModal()" style="background: #45475a; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">取消</button>
+                <button type="submit" class="btn btn-primary" style="background: #f9e2af; color: #11111b; font-weight: bold; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">確認修改</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <script src="app.js"></script>
+    
+    
+</body>
+</html>

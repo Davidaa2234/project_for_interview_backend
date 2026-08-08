@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Platform - 線上教育平台控制中心</title>
+    <!-- 引入 Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #131a2e;
+            --card-bg: rgba(22, 30, 53, 0.65);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-gradient: linear-gradient(135deg, #4f46e5, #9333ea);
+            --accent-color: #6366f1;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(147, 51, 234, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            padding-bottom: 50px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation Bar */
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(19, 26, 46, 0.8);
+            border: 1px solid var(--card-border);
+            padding: 12px 30px;
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            margin-bottom: 40px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            background: linear-gradient(to right, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-brand i {
+            font-size: 1.6rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-link {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .nav-link.active {
+            color: #fff;
+            background: var(--accent-gradient);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            padding: 6px 16px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .nav-user-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-greeting {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #a5b4fc;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+        }
+
+        .user-greeting.guest-user {
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .profile-layout-container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-layout-container {
+                flex-direction: column;
+            }
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success-color);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Layout Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.1);
+        }
+
+        .col-12 { grid-column: span 12; }
+        .col-6 { grid-column: span 6; }
+        .col-4 { grid-column: span 4; }
+        .col-8 { grid-column: span 8; }
+
+        @media (max-width: 1024px) {
+            .col-6, .col-4, .col-8 {
+                grid-column: span 12;
+            }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e2e8f0;
+        }
+
+        .card-title i {
+            color: var(--accent-color);
+        }
+
+        /* Tab Content Display Control */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Forms Style */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        input:disabled, select:disabled {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Role Selector Card Styling */
+        .role-switch-container {
+            display: flex;
+            gap: 15px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px 24px;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        /* Tables Style */
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.4);
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Enrollment Card */
+        .enroll-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .enrollment-item {
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .enrollment-horizontal-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .student-info-col {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .student-info-col i {
+            color: var(--accent-color);
+            font-size: 1.1rem;
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+
+        .student-id-tag {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .courses-tags-col {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-grow: 1;
+        }
+
+        .course-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .course-tag:hover {
+            background: rgba(99, 102, 241, 0.25);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .enrollment-horizontal-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .courses-tags-col {
+                justify-content: flex-start;
+                width: 100%;
+            }
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* Modal Style */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScale {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #fff;
+        }
+
+        /* Toast Alert */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: #1e293b;
+            border-left: 4px solid var(--accent-color);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .toast.success { border-left-color: var(--success-color); }
+        .toast.error { border-left-color: var(--danger-color); }
+
+        @keyframes slideIn {
+            0% { transform: translateX(100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Bar -->
+        <nav class="nav-bar">
+            <div class="nav-brand">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Learning Platform</span>
+            </div>
+            <div class="nav-links">
+                <button class="nav-link active" onclick="switchTab('user-section')">
+                    <i class="fa-solid fa-user-graduate"></i> 使用者與學生註冊
+                </button>
+                <button class="nav-link" onclick="switchTab('teacher-section')">
+                    <i class="fa-solid fa-chalkboard-user"></i> 講師管理
+                </button>
+                <button class="nav-link" onclick="switchTab('course-section')">
+                    <i class="fa-solid fa-book"></i> 課程管理
+                </button>
+                <button class="nav-link" onclick="switchTab('enroll-section')">
+                    <i class="fa-solid fa-pen-nib"></i> 學生快速選課系統
+                </button>
+                <button class="nav-link" id="navProfileBtn" onclick="switchTab('profile-section')" style="display: none;">
+                    <i class="fa-solid fa-id-card"></i> 使用者Profile
+                </button>
+            </div>
+            <div class="nav-user-control">
+                <div class="status-badge" style="padding: 6px 12px; font-size: 0.8rem; opacity: 0.85;">
+                    <span class="status-dot"></span>
+                    <span>已連線 (AOP)</span>
+                </div>
+                <span class="user-greeting" id="navUserGreeting">
+                    <i class="fa-solid fa-circle-user"></i> Hi 林大衛
+                </span>
+                <button class="btn btn-danger btn-sm" id="navLogoutBtn" onclick="handleLogout()">
+                    <i class="fa-solid fa-right-from-bracket"></i> 登出
+                </button>
+                <button class="btn btn-primary btn-sm" id="navLoginBtn" style="display: none;" onclick="openLoginModal()">
+                    <i class="fa-solid fa-right-to-bracket"></i> 登入
+                </button>
+            </div>
+        </nav>
+
+        <!-- 1. 使用者與學生註冊 Section -->
+        <section id="user-section" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="card col-12">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-user-graduate"></i> 使用者與學生學籍註冊</h3>
+                    </div>
+                    <form id="userForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="username">帳號名稱 (Username)</label>
+                                <input type="text" id="username" required placeholder="例如: jianhua_lin">
+                            </div>
+                            <div class="form-group">
+                                <label for="email">電子郵件 (Email)</label>
+                                <input type="email" id="email" required placeholder="jianhua.lin@example.com">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="fullName">姓名 (Full Name)</label>
+                            <input type="text" id="fullName" required placeholder="Jian-Hua Lin">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phoneNumber">電話號碼 (Phone)</label>
+                                <input type="text" id="phoneNumber" placeholder="0912345678">
+                            </div>
+                            <div class="form-group">
+                                <label for="bio">個人簡介 (Bio)</label>
+                                <input type="text" id="bio" placeholder="專注於 Java 企業級框架的學習者。">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> 新增使用者與學籍檔案</button>
+                    </form>
+                </div>
+
+                <div class="card col-12" style="margin-top: 10px;">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-address-book"></i> 學生與帳戶清單</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>學號 (ID)</th>
+                                    <th>學生姓名</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 動態渲染 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 講師管理 Section -->
+        <section id="teacher-section" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="card col-12">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-chalkboard-user"></i> 新增開課講師</h3>
+                    </div>
+                    <form id="teacherForm">
+                        <div class="form-group">
+                            <label for="teacherName">講師姓名</label>
+                            <input type="text" id="teacherName" required placeholder="例如: Vincent Tuan">
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherExpertise">專長領域</label>
+                            <input type="text" id="teacherExpertise" required placeholder="Java 全架構、OCP 認證、企業級大架構設計">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> 新增開課講師</button>
+                    </form>
+                </div>
+
+                <div class="card col-12" style="margin-top: 10px;">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-list"></i> 講師清單與專長領域</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="teachersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>講師姓名</th>
+                                    <th>專長領域</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 動態渲染 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 課程管理 Section -->
+        <section id="course-section" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="card col-12">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-book"></i> 開設全新實戰課程</h3>
+                    </div>
+                    <form id="courseForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="courseTitle">課程名稱</label>
+                                <input type="text" id="courseTitle" required placeholder="例如: JavaOCP">
+                            </div>
+                            <div class="form-group">
+                                <label for="coursePrice">課程售價</label>
+                                <input type="number" id="coursePrice" required placeholder="3600">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="courseTeacherSelect">指派授課講師</label>
+                            <select id="courseTeacherSelect" required>
+                                <option value="">-- 請選擇講師 --</option>
+                                <!-- 動態加載 -->
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-plus"></i> 開設課程</button>
+                    </form>
+                </div>
+
+                <div class="card col-12" style="margin-top: 10px;">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-table-list"></i> 所有開設課程與指派資訊</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="coursesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>課程名稱</th>
+                                    <th>售價</th>
+                                    <th>授課講師</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 動態渲染 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 學生選課管理 Section -->
+        <section id="enroll-section" class="tab-content">
+            <div class="dashboard-grid">
+                <!-- 角色權限切面區塊 -->
+                <div class="card col-12">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-users-cog"></i> 操作權限與身分切換</h3>
+                    </div>
+                    <div class="role-switch-container">
+                        <span style="font-weight: 600; color: var(--text-primary); font-size: 0.95rem;">切換當前角色身分：</span>
+                        <button type="button" id="roleAdminBtn" class="btn btn-primary" onclick="setRole('admin')">
+                            <i class="fa-solid fa-user-shield"></i> 系統管理員 (可檢視所有學籍選課)
+                        </button>
+                        <button type="button" id="roleStudentBtn" class="btn btn-secondary" onclick="setRole('student')">
+                            <i class="fa-solid fa-user-graduate"></i> 學生身份 (僅能檢視個人選課)
+                        </button>
+                        
+                        <!-- 選擇特定學生身分 -->
+                        <div id="studentIdentityWrapper" style="display: none; align-items: center; gap: 10px; margin-left: 20px;">
+                            <span style="font-size: 0.9rem; color: var(--text-secondary);">登入學生帳戶：</span>
+                            <select id="identityStudentSelect" style="width: 220px;" onchange="changeIdentityStudent()">
+                                <!-- 動態載入學生名單 -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快速選課 -->
+                <div class="card col-5">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-pen-nib"></i> 快速選課表單</h3>
+                    </div>
+                    <form id="enrollForm">
+                        <div class="form-group">
+                            <label for="enrollStudentSelect">學生對象 (身分鎖定時無法變更)</label>
+                            <select id="enrollStudentSelect" required>
+                                <option value="">-- 請選擇學生 --</option>
+                                <!-- 動態加載 -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="enrollCourseSelect">選修課程</label>
+                            <select id="enrollCourseSelect" required>
+                                <option value="">-- 請選擇課程 --</option>
+                                <!-- 動態加載 -->
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-check"></i> 確認選課</button>
+                    </form>
+                </div>
+
+                <!-- 選課關係清單 -->
+                <div class="card col-7">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-list-check"></i> 選課結果清單 (權限過濾)</h3>
+                    </div>
+                    <div id="enrollmentsList" class="enroll-container">
+                        <!-- 動態渲染 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 使用者 Profile Section -->
+        <section id="profile-section" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="card col-12">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-id-card"></i> 使用者個人檔案 (Profile)</h3>
+                    </div>
+                    <div class="profile-layout-container">
+                        <!-- Profile Card Left (Avatar & General Info) -->
+                        <div style="flex: 1; text-align: center; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 30px 20px;">
+                            <div class="profile-avatar" id="profileAvatar" style="width: 100px; height: 100px; border-radius: 50%; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; color: #fff; margin: 0 auto 15px; box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);">
+                                DL
+                            </div>
+                            <h3 id="profileHeaderName" style="font-size: 1.5rem; color: #fff; margin-bottom: 5px;">林大衛</h3>
+                            <p id="profileHeaderRole" style="font-size: 0.9rem; color: var(--accent-color); font-weight: 600; margin-bottom: 20px;">註冊帳戶</p>
+                            <div style="text-align: left; font-size: 0.9rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                                <div style="margin-bottom: 12px;"><strong style="color: var(--text-secondary);">帳號名稱:</strong> <span id="profileViewUsername" style="float: right; color: #fff; font-weight: 600;">david_lin</span></div>
+                                <div><strong style="color: var(--text-secondary);">電子郵件:</strong> <span id="profileViewEmail" style="float: right; color: #fff; font-weight: 600;">david.lin@example.com</span></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Form Right -->
+                        <div style="flex: 2; background: rgba(15, 23, 42, 0.2); border: 1px solid rgba(255, 255, 255, 0.03); border-radius: 16px; padding: 24px;">
+                            <h4 style="margin-bottom: 20px; font-size: 1.1rem; color: #e2e8f0; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-user-pen" style="color: var(--accent-color);"></i> 編輯個人檔案</h4>
+                            <form id="profileEditForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="profileUsername">帳號名稱 (不可變更)</label>
+                                        <input type="text" id="profileUsername" readonly disabled>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="profileEmail">電子郵件 (Email)</label>
+                                        <input type="email" id="profileEmail" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profileFullName">姓名 / 顯示名稱 (會同步更新關聯學籍姓名)</label>
+                                    <input type="text" id="profileFullName" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="profilePhone">電話號碼</label>
+                                        <input type="text" id="profilePhone">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="profileBio">個人簡介</label>
+                                        <input type="text" id="profileBio">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> 儲存個人檔案變更</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 編輯講師 Modal -->
+    <div class="modal" id="editTeacherModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>編輯講師資訊</h3>
+                <button class="modal-close" onclick="closeModal('editTeacherModal')">&times;</button>
+            </div>
+            <form id="editTeacherForm">
+                <input type="hidden" id="editTeacherId">
+                <div class="form-group">
+                    <label for="editTeacherName">講師姓名</label>
+                    <input type="text" id="editTeacherName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editTeacherExpertise">專長領域</label>
+                    <input type="text" id="editTeacherExpertise" required>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editTeacherModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存變更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 編輯課程 Modal -->
+    <div class="modal" id="editCourseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>編輯課程資訊</h3>
+                <button class="modal-close" onclick="closeModal('editCourseModal')">&times;</button>
+            </div>
+            <form id="editCourseForm">
+                <input type="hidden" id="editCourseId">
+                <div class="form-group">
+                    <label for="editCourseTitle">課程名稱</label>
+                    <input type="text" id="editCourseTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="editCoursePrice">課程售價</label>
+                    <input type="number" id="editCoursePrice" required>
+                </div>
+                <div class="form-group">
+                    <label for="editCourseTeacherSelect">變更講師</label>
+                    <select id="editCourseTeacherSelect" required>
+                        <!-- 動態加載 -->
+                    </select>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editCourseModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存變更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 選擇帳戶登入 Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-right-to-bracket"></i> 選擇帳戶登入</h3>
+                <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUserSelect">請選擇要登入的帳戶</label>
+                    <select id="loginUserSelect" required>
+                        <!-- 動態載入 -->
+                    </select>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('loginModal')">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> 確認登入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast 容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- JS Logic -->
+    <script>
+        // 全域狀態儲存
+        let allStudentsData = []; 
+        let currentRole = 'admin'; // 'admin' 或 'student'
+        let currentStudentId = null; // 特定學生身分的 ID
+        let currentUser = null; // 當前登入的使用者對象
+
+        // 頁面載入完成
+        document.addEventListener('DOMContentLoaded', () => {
+            // 先檢查並初始化預設使用者，再載入所有數據
+            checkAndSeedDefaultUser().then(() => {
+                refreshAll();
+            });
+
+            // 註冊表單事件
+            document.getElementById('userForm').addEventListener('submit', handleAddUser);
+            document.getElementById('teacherForm').addEventListener('submit', handleAddTeacher);
+            document.getElementById('courseForm').addEventListener('submit', handleAddCourse);
+            document.getElementById('enrollForm').addEventListener('submit', handleEnrollCourse);
+            
+            document.getElementById('editTeacherForm').addEventListener('submit', handleUpdateTeacher);
+            document.getElementById('editCourseForm').addEventListener('submit', handleUpdateCourse);
+            document.getElementById('loginForm').addEventListener('submit', handleLoginSubmit);
+            document.getElementById('profileEditForm').addEventListener('submit', handleUpdateProfile);
+        });
+
+        // SPA 頁面切換函數
+        function switchTab(tabId) {
+            // 隱藏所有 Sections
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // 顯示目標 Section
+            const target = document.getElementById(tabId);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // 更新導航選單 active 狀態
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 尋找對應的按鈕並設為 active
+            const activeBtn = Array.from(document.querySelectorAll('.nav-link')).find(btn => {
+                return btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(tabId);
+            });
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // 重新載入所有數據
+        function refreshAll() {
+            loadTeachers();
+            loadCourses();
+            loadStudents();
+            loadUsers();
+        }
+
+        // Show Toast Message
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'fa-circle-check';
+            if (type === 'error') icon = 'fa-circle-exclamation';
+            
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                toast.style.transition = 'all 0.5s ease';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // Modal 控制
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        /* 1. 講師管理 */
+        function loadTeachers() {
+            fetch('/api/teachers')
+                .then(res => res.json())
+                .then(teachers => {
+                    // 渲染表格
+                    const tbody = document.querySelector('#teachersTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    // 同時更新下拉選單
+                    const courseSelect = document.getElementById('courseTeacherSelect');
+                    const editCourseSelect = document.getElementById('editCourseTeacherSelect');
+                    
+                    courseSelect.innerHTML = '<option value="">-- 請選擇講師 --</option>';
+                    editCourseSelect.innerHTML = '<option value="">-- 請選擇講師 --</option>';
+
+                    if (teachers.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="no-data">暫無講師資料</td></tr>';
+                        return;
+                    }
+
+                    teachers.forEach(t => {
+                        // 表格 Row
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${t.id}</td>
+                            <td><strong>${t.name}</strong></td>
+                            <td><span style="color: var(--text-secondary);">${t.expertise}</span></td>
+                            <td class="actions-cell">
+                                <button class="btn btn-secondary btn-sm" onclick="openTeacherEdit(${t.id}, '${t.name}', '${t.expertise}')"><i class="fa-solid fa-pen"></i> 編輯</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})"><i class="fa-solid fa-trash"></i> 刪除</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+
+                        // 下拉選單 Option
+                        const option = `<option value="${t.id}">${t.name} (${t.expertise.substring(0, 15)}...)</option>`;
+                        courseSelect.innerHTML += option;
+                        editCourseSelect.innerHTML += option;
+                    });
+                })
+                .catch(err => {
+                    console.error(err);
+                    showToast('獲取講師列表失敗', 'error');
+                });
+        }
+
+        function handleAddTeacher(e) {
+            e.preventDefault();
+            const name = document.getElementById('teacherName').value;
+            const expertise = document.getElementById('teacherExpertise').value;
+
+            fetch('/api/teachers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, expertise })
+            })
+            .then(res => {
+                if (res.ok) {
+                    showToast('講師新增成功');
+                    document.getElementById('teacherForm').reset();
+                    loadTeachers();
+                } else {
+                    showToast('新增講師失敗', 'error');
+                }
+            })
+            .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        function openTeacherEdit(id, name, expertise) {
+            document.getElementById('editTeacherId').value = id;
+            document.getElementById('editTeacherName').value = name;
+            document.getElementById('editTeacherExpertise').value = expertise;
+            openModal('editTeacherModal');
+        }
+
+        function handleUpdateTeacher(e) {
+            e.preventDefault();
+            const id = document.getElementById('editTeacherId').value;
+            const name = document.getElementById('editTeacherName').value;
+            const expertise = document.getElementById('editTeacherExpertise').value;
+
+            fetch(`/api/teachers/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, expertise })
+            })
+            .then(res => {
+                if (res.ok) {
+                    showToast('講師資訊更新成功');
+                    closeModal('editTeacherModal');
+                    refreshAll();
+                } else {
+                    showToast('更新失敗', 'error');
+                }
+            })
+            .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        function deleteTeacher(id) {
+            if (!confirm('您確定要刪除此講師嗎？這將會一併移除其關聯課程！')) return;
+            fetch(`/api/teachers/${id}`, { method: 'DELETE' })
+                .then(res => {
+                    if (res.ok) {
+                        showToast('講師已成功刪除');
+                        refreshAll();
+                    } else {
+                        showToast('刪除失敗', 'error');
+                    }
+                })
+                .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        /* 2. 課程管理 */
+        function loadCourses() {
+            fetch('/api/courses')
+                .then(res => res.json())
+                .then(courses => {
+                    const tbody = document.querySelector('#coursesTable tbody');
+                    tbody.innerHTML = '';
+
+                    const enrollCourseSelect = document.getElementById('enrollCourseSelect');
+                    enrollCourseSelect.innerHTML = '<option value="">-- 請選擇課程 --</option>';
+
+                    if (courses.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="no-data">暫無課程資料</td></tr>';
+                        return;
+                    }
+
+                    courses.forEach(c => {
+                        const teacherName = c.teacher ? c.teacher.name : '<span style="color: var(--danger-color)">未指派</span>';
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${c.id}</td>
+                            <td><strong>${c.title}</strong></td>
+                            <td><span style="color: var(--success-color); font-weight: 600;">$${c.price}</span></td>
+                            <td>${teacherName}</td>
+                            <td class="actions-cell">
+                                <button class="btn btn-secondary btn-sm" onclick="openCourseEdit(${c.id}, '${c.title}', ${c.price}, ${c.teacher ? c.teacher.id : ''})"><i class="fa-solid fa-pen"></i> 編輯</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteCourse(${c.id})"><i class="fa-solid fa-trash"></i> 刪除</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+
+                        enrollCourseSelect.innerHTML += `<option value="${c.id}">${c.title} ($${c.price})</option>`;
+                    });
+                })
+                .catch(() => showToast('獲取課程列表失敗', 'error'));
+        }
+
+        function handleAddCourse(e) {
+            e.preventDefault();
+            const title = document.getElementById('courseTitle').value;
+            const price = document.getElementById('coursePrice').value;
+            const teacherId = document.getElementById('courseTeacherSelect').value;
+
+            fetch(`/api/courses?teacherId=${teacherId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, price })
+            })
+            .then(res => {
+                if (res.ok) {
+                    showToast('課程開設成功並已指派講師');
+                    document.getElementById('courseForm').reset();
+                    refreshAll();
+                } else {
+                    showToast('開設課程失敗', 'error');
+                }
+            })
+            .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        function openCourseEdit(id, title, price, teacherId) {
+            document.getElementById('editCourseId').value = id;
+            document.getElementById('editCourseTitle').value = title;
+            document.getElementById('editCoursePrice').value = price;
+            document.getElementById('editCourseTeacherSelect').value = teacherId || '';
+            openModal('editCourseModal');
+        }
+
+        function handleUpdateCourse(e) {
+            e.preventDefault();
+            const id = document.getElementById('editCourseId').value;
+            const title = document.getElementById('editCourseTitle').value;
+            const price = document.getElementById('editCoursePrice').value;
+            const teacherId = document.getElementById('editCourseTeacherSelect').value;
+
+            fetch(`/api/courses/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    title, 
+                    price,
+                    teacher: { id: teacherId }
+                })
+            })
+            .then(res => {
+                if (res.ok) {
+                    showToast('課程資訊更新成功');
+                    closeModal('editCourseModal');
+                    refreshAll();
+                } else {
+                    showToast('更新失敗', 'error');
+                }
+            })
+            .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        function deleteCourse(id) {
+            if (!confirm('您確定要刪除此課程嗎？')) return;
+            fetch(`/api/courses/${id}`, { method: 'DELETE' })
+                .then(res => {
+                    if (res.ok) {
+                        showToast('課程已成功刪除');
+                        refreshAll();
+                    } else {
+                        showToast('刪除失敗', 'error');
+                    }
+                })
+                .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        /* 3. 使用者與學生選課管理 */
+        function loadStudents() {
+            fetch('/api/students')
+                .then(res => res.json())
+                .then(students => {
+                    allStudentsData = students;
+
+                    // 1. 渲染學生管理表格
+                    const tbody = document.querySelector('#studentsTable tbody');
+                    tbody.innerHTML = '';
+
+                    // 2. 渲染選課表單學生選單
+                    const enrollStudentSelect = document.getElementById('enrollStudentSelect');
+                    enrollStudentSelect.innerHTML = '<option value="">-- 請選擇學生 --</option>';
+
+                    // 3. 渲染身分切換學生選單
+                    const identitySelect = document.getElementById('identityStudentSelect');
+                    identitySelect.innerHTML = '<option value="">-- 請選擇學生帳戶 --</option>';
+
+                    if (students.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="3" class="no-data">暫無學籍檔案</td></tr>';
+                        renderEnrollments();
+                        return;
+                    }
+
+                    students.forEach(s => {
+                        // 學生管理表格 Row
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${s.id}</td>
+                            <td><strong>${s.name}</strong></td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="deleteUser(${s.id})"><i class="fa-solid fa-user-xmark"></i> 註銷帳戶</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+
+                        // 選單 Options
+                        enrollStudentSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+                        identitySelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+                    });
+
+                    // 同步身分限制狀態
+                    if (currentRole === 'student') {
+                        if (currentStudentId && students.some(s => s.id == currentStudentId)) {
+                            identitySelect.value = currentStudentId;
+                        } else {
+                            identitySelect.selectedIndex = 0;
+                            currentStudentId = identitySelect.value;
+                        }
+                        enrollStudentSelect.value = currentStudentId;
+                        enrollStudentSelect.disabled = true;
+                    }
+
+                    // 渲染選課結果
+                    renderEnrollments();
+                })
+                .catch(() => showToast('獲取學生清單失敗', 'error'));
+        }
+
+        // 本地過濾渲染選課關係列表
+        function renderEnrollments() {
+            const enrollList = document.getElementById('enrollmentsList');
+            enrollList.innerHTML = '';
+
+            let studentsToShow = allStudentsData;
+            if (currentRole === 'student') {
+                if (currentStudentId) {
+                    studentsToShow = allStudentsData.filter(s => s.id == currentStudentId);
+                } else {
+                    studentsToShow = [];
+                }
+            }
+
+            if (studentsToShow.length === 0) {
+                enrollList.innerHTML = '<div class="no-data">暫無選課結果</div>';
+                return;
+            }
+
+            studentsToShow.forEach(s => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'enrollment-item';
+                
+                let coursesHtml = '';
+                if (s.courses && s.courses.length > 0) {
+                    s.courses.forEach(c => {
+                        coursesHtml += `<span class="course-tag"><i class="fa-solid fa-bookmark"></i> ${c.title}</span>`;
+                    });
+                } else {
+                    coursesHtml = '<span style="color: var(--text-secondary); font-size: 0.85rem; font-style: italic;">尚未選修任何課程</span>';
+                }
+
+                itemDiv.innerHTML = `
+                    <div class="enrollment-horizontal-row">
+                        <div class="student-info-col">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span class="student-name">${s.name}</span>
+                            <span class="student-id-tag">學號: ${s.id}</span>
+                        </div>
+                        <div class="courses-tags-col">
+                            ${coursesHtml}
+                        </div>
+                    </div>
+                `;
+                enrollList.appendChild(itemDiv);
+            });
+        }
+
+        // 權限身分切換
+        function setRole(role) {
+            currentRole = role;
+            const adminBtn = document.getElementById('roleAdminBtn');
+            const studentBtn = document.getElementById('roleStudentBtn');
+            const identityWrapper = document.getElementById('studentIdentityWrapper');
+            const enrollStudentSelect = document.getElementById('enrollStudentSelect');
+
+            if (role === 'admin') {
+                adminBtn.className = 'btn btn-primary';
+                studentBtn.className = 'btn btn-secondary';
+                identityWrapper.style.display = 'none';
+                
+                enrollStudentSelect.disabled = false;
+                enrollStudentSelect.value = '';
+            } else {
+                adminBtn.className = 'btn btn-secondary';
+                studentBtn.className = 'btn btn-primary';
+                identityWrapper.style.display = 'flex';
+                
+                const identitySelect = document.getElementById('identityStudentSelect');
+                if (identitySelect.options.length > 1) {
+                    // 預設選中第一個有效學生學籍
+                    identitySelect.selectedIndex = 1;
+                    currentStudentId = identitySelect.value;
+                    
+                    enrollStudentSelect.value = currentStudentId;
+                    enrollStudentSelect.disabled = true;
+                } else {
+                    currentStudentId = null;
+                    enrollStudentSelect.value = '';
+                    enrollStudentSelect.disabled = true;
+                    showToast('系統目前沒有任何學生學籍！', 'error');
+                }
+            }
+            renderEnrollments();
+        }
+
+        function changeIdentityStudent() {
+            currentStudentId = document.getElementById('identityStudentSelect').value;
+            const enrollStudentSelect = document.getElementById('enrollStudentSelect');
+            enrollStudentSelect.value = currentStudentId;
+            enrollStudentSelect.disabled = true;
+            renderEnrollments();
+        }
+
+        function handleAddUser(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const fullName = document.getElementById('fullName').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const bio = document.getElementById('bio').value;
+
+            const userData = {
+                username,
+                email,
+                userProfile: {
+                    fullName,
+                    phoneNumber,
+                    bio
+                }
+            };
+
+            fetch('/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userData)
+            })
+            .then(res => {
+                if (res.ok) {
+                    showToast('使用者註冊成功，已同步建立學生學籍！');
+                    document.getElementById('userForm').reset();
+                    refreshAll();
+                } else {
+                    showToast('註冊使用者失敗', 'error');
+                }
+            })
+            .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        function deleteUser(id) {
+            if (!confirm('警告：註銷帳戶將會級聯刪除該使用者的個人檔案 (Profile) 與選課學籍，且不可復原！確定刪除？')) return;
+            
+            fetch(`/api/users/${id}`, { method: 'DELETE' })
+                .then(res => {
+                    if (res.ok) {
+                        showToast('使用者與關聯學籍已成功級聯刪除');
+                        // 如果被刪除的學生是當前選中的身份，重置它
+                        if (currentStudentId == id) {
+                            currentStudentId = null;
+                        }
+                        refreshAll();
+                    } else {
+                        showToast('刪除使用者失敗', 'error');
+                    }
+                })
+                .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        function handleEnrollCourse(e) {
+            e.preventDefault();
+            // 在 disabled 情況下 value 依然可以通過 JS 獲取
+            const studentId = document.getElementById('enrollStudentSelect').value;
+            const courseId = document.getElementById('enrollCourseSelect').value;
+
+            if (!studentId) {
+                showToast('請先選擇學生對象', 'error');
+                return;
+            }
+
+            fetch(`/api/students/${studentId}/enroll/${courseId}`, {
+                method: 'POST'
+            })
+            .then(res => {
+                if (res.ok) {
+                    showToast('選課成功！關係已建立。');
+                    document.getElementById('enrollForm').reset();
+                    refreshAll();
+                } else {
+                    showToast('選課失敗，可能已選修該課程', 'error');
+                }
+            })
+            .catch(() => showToast('網路連線失敗', 'error'));
+        }
+
+        /* 4. 使用者 Session & Profile 邏輯 */
+        function checkAndSeedDefaultUser() {
+            return fetch('/api/users')
+                .then(res => res.json())
+                .then(users => {
+                    // 如果目前系統無任何使用者，則初始化預設「林大衛」
+                    if (users.length === 0) {
+                        const defaultUser = {
+                            username: 'david_lin',
+                            email: 'david.lin@example.com',
+                            userProfile: {
+                                fullName: '林大衛',
+                                phoneNumber: '0912345678',
+                                bio: '平台創辦人與 Java 資深講師，歡迎使用選課系統。'
+                            }
+                        };
+                        return fetch('/api/users', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(defaultUser)
+                        })
+                        .then(res => {
+                            if (res.ok) {
+                                console.log('Successfully seeded default user "林大衛"');
+                                return loadUsers();
+                            }
+                        });
+                    } else {
+                        return loadUsers();
+                    }
+                });
+        }
+
+        function loadUsers() {
+            return fetch('/api/users')
+                .then(res => res.json())
+                .then(users => {
+                    // 1. 渲染登入選單
+                    const loginSelect = document.getElementById('loginUserSelect');
+                    if (loginSelect) {
+                        loginSelect.innerHTML = '<option value="">-- 請選擇使用者 --</option>';
+                        users.forEach(u => {
+                            const name = u.userProfile ? u.userProfile.fullName : u.username;
+                            loginSelect.innerHTML += `<option value="${u.id}">${name} (${u.username})</option>`;
+                        });
+                    }
+                    
+                    // 2. 更新或選取當前登入者
+                    if (!currentUser && users.length > 0) {
+                        // 優先尋找林大衛 (david_lin)
+                        let david = users.find(u => u.username === 'david_lin' || (u.userProfile && u.userProfile.fullName === '林大衛'));
+                        if (david) {
+                            currentUser = david;
+                        } else {
+                            currentUser = users[0];
+                        }
+                        updateUserSessionUI();
+                    } else if (currentUser) {
+                        // 重新加載時同步最新狀態
+                        const freshUser = users.find(u => u.id == currentUser.id);
+                        if (freshUser) {
+                            currentUser = freshUser;
+                            updateUserSessionUI();
+                        } else {
+                            currentUser = null;
+                            updateUserSessionUI();
+                        }
+                    } else {
+                        updateUserSessionUI();
+                    }
+                    return users;
+                })
+                .catch(err => {
+                    console.error(err);
+                    showToast('獲取使用者列表失敗', 'error');
+                });
+        }
+
+        function updateUserSessionUI() {
+            const greeting = document.getElementById('navUserGreeting');
+            const profileBtn = document.getElementById('navProfileBtn');
+            const logoutBtn = document.getElementById('navLogoutBtn');
+            const loginBtn = document.getElementById('navLoginBtn');
+            
+            if (currentUser) {
+                const name = currentUser.userProfile ? currentUser.userProfile.fullName : currentUser.username;
+                if (greeting) {
+                    greeting.innerHTML = `<i class="fa-solid fa-circle-user"></i> Hi ${name}`;
+                    greeting.className = 'user-greeting';
+                }
+                
+                if (profileBtn) profileBtn.style.display = 'inline-flex';
+                if (logoutBtn) logoutBtn.style.display = 'inline-flex';
+                if (loginBtn) loginBtn.style.display = 'none';
+                
+                // 渲染 Profile 資訊
+                const headerName = document.getElementById('profileHeaderName');
+                if (headerName) headerName.innerText = name;
+                
+                const headerRole = document.getElementById('profileHeaderRole');
+                if (headerRole) headerRole.innerText = `ID: ${currentUser.id} (已登入狀態)`;
+                
+                const avatar = document.getElementById('profileAvatar');
+                if (avatar) {
+                    const initials = name ? name.substring(0, 2) : '?';
+                    avatar.innerText = initials;
+                }
+                
+                const viewUsername = document.getElementById('profileViewUsername');
+                if (viewUsername) viewUsername.innerText = currentUser.username;
+                
+                const viewEmail = document.getElementById('profileViewEmail');
+                if (viewEmail) viewEmail.innerText = currentUser.email;
+                
+                // 載入表單輸入框
+                const inputUsername = document.getElementById('profileUsername');
+                if (inputUsername) inputUsername.value = currentUser.username;
+                
+                const inputEmail = document.getElementById('profileEmail');
+                if (inputEmail) inputEmail.value = currentUser.email;
+                
+                const inputFullName = document.getElementById('profileFullName');
+                if (inputFullName) inputFullName.value = currentUser.userProfile ? currentUser.userProfile.fullName : '';
+                
+                const inputPhone = document.getElementById('profilePhone');
+                if (inputPhone) inputPhone.value = currentUser.userProfile ? currentUser.userProfile.phoneNumber : '';
+                
+                const inputBio = document.getElementById('profileBio');
+                if (inputBio) inputBio.value = currentUser.userProfile ? currentUser.userProfile.bio : '';
+            } else {
+                if (greeting) {
+                    greeting.innerHTML = `<i class="fa-solid fa-circle-user"></i> 訪客 (未登入)`;
+                    greeting.className = 'user-greeting guest-user';
+                }
+                
+                if (profileBtn) profileBtn.style.display = 'none';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+                if (loginBtn) loginBtn.style.display = 'inline-flex';
+                
+                // 若當前在個人檔案頁籤，則退回第一個頁籤
+                const activeTab = document.querySelector('.tab-content.active');
+                if (activeTab && activeTab.id === 'profile-section') {
+                    const firstTab = document.querySelector('.nav-link');
+                    if (firstTab) firstTab.click();
+                }
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            updateUserSessionUI();
+            showToast('已成功登出。');
+        }
+
+        function openLoginModal() {
+            openModal('loginModal');
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const userId = document.getElementById('loginUserSelect').value;
+            if (!userId) {
+                showToast('請選擇登入對象！', 'error');
+                return;
+            }
+            
+            fetch(`/api/users/${userId}`)
+                .then(res => {
+                    if (res.ok) return res.json();
+                    throw new Error('User not found');
+                })
+                .then(user => {
+                    currentUser = user;
+                    updateUserSessionUI();
+                    closeModal('loginModal');
+                    showToast(`歡迎回來，${user.userProfile ? user.userProfile.fullName : user.username}！`);
+                    refreshAll();
+                })
+                .catch(() => showToast('登入失敗', 'error'));
+        }
+
+        function handleUpdateProfile(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            
+            const email = document.getElementById('profileEmail').value;
+            const fullName = document.getElementById('profileFullName').value;
+            const phoneNumber = document.getElementById('profilePhone').value;
+            const bio = document.getElementById('profileBio').value;
+            
+            const updatedData = {
+                username: currentUser.username,
+                email: email,
+                userProfile: {
+                    fullName: fullName,
+                    phoneNumber: phoneNumber,
+                    bio: bio
+                }
+            };
+            
+            fetch(`/api/users/${currentUser.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updatedData)
+            })
+            .then(res => {
+                if (res.ok) return res.json();
+                throw new Error('Update failed');
+            })
+            .then(user => {
+                currentUser = user;
+                showToast('個人檔案更新成功！');
+                refreshAll();
+            })
+            .catch(() => showToast('個人檔案更新失敗', 'error'));
+        }
+    </script>
+</body>
+</html>
